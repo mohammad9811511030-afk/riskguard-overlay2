@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskGuard Command — نسخه نهایی هماهنگ با API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-surface: #101827;
+      --bg-card: #152033;
+      --bg-card-hover: #1a2942;
+      --bg-input: #0b121f;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.38);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.65;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.12), transparent 40%),
+        var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+    }
+
+    .top-header {
+      background: linear-gradient(135deg, rgba(21, 32, 51, 0.96), rgba(16, 24, 39, 0.96));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      animation: cardEntrance 0.35s ease both;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .header-clock-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(11, 18, 31, 0.88);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    .clock-readouts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .clock-block {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .clock-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .clock-digits {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      direction: ltr;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-digits.broker {
+      color: #34d399;
+    }
+
+    .clock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clock-offset-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-blue);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .clock-offset-input {
+      width: 78px !important;
+      padding: 5px 8px !important;
+      font-size: 0.8rem !important;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .status-pill.unlocked,
+    .status-pill.ea-online {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pill.locked,
+    .status-pill.ea-offline {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .status-pill.ea-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 1.8s infinite;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .kpi-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .kpi-strip {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: rgba(11, 18, 31, 0.82);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      transition: var(--transition);
+    }
+
+    .kpi-box:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 4px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .progress-track {
+      height: 5px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-amber));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .app-container {
+        padding: 20px 20px 56px;
+      }
+    }
+
+    @media (min-width: 1220px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .span-2-desktop {
+        grid-column: span 2;
+      }
+    }
+
+    .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      animation: cardEntrance 0.4s ease both;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .order-card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .order-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-chip {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .badge-count {
+      background: linear-gradient(135deg, var(--accent-amber), #ea580c);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+      color: #06101d;
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-buy {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130d;
+      flex: 1;
+      padding: 11px;
+    }
+
+    .btn-sell {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      flex: 1;
+      padding: 11px;
+    }
+
+    /* دکمه‌های بزرگ و گرافیکی خرید و فروش */
+    .trade-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .btn-trade-hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 16px 12px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      transition: var(--transition);
+    }
+
+    .btn-trade-hero:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn-trade-hero:active {
+      transform: scale(0.97);
+    }
+
+    .btn-trade-hero.buy-hero {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.25), transparent 45%),
+        linear-gradient(145deg, #10b981 0%, #059669 55%, #047857 100%);
+      color: #03150e;
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.34);
+    }
+
+    .btn-trade-hero.sell-hero {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.22), transparent 45%),
+        linear-gradient(145deg, #fb7185 0%, #f43f5e 50%, #be123c 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(244, 63, 94, 0.34);
+    }
+
+    .trade-hero-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+    }
+
+    .trade-hero-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .trade-hero-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.88;
+      direction: ltr;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-overlay-toggle {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(56, 189, 248, 0.22));
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-overlay-toggle.active-overlay {
+      background: linear-gradient(135deg, #6366f1, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.32);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .symbol-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .pending-meta {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .pending-meta strong {
+      color: var(--text-primary);
+    }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .quiz-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      font-size: 0.82rem;
+    }
+
+    .quiz-item.valid {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .quiz-item.invalid {
+      border-color: rgba(244, 63, 94, 0.42);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .tag-bool {
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .valid .tag-bool {
+      background: rgba(16, 185, 129, 0.24);
+      color: #34d399;
+    }
+
+    .invalid .tag-bool {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fb7185;
+    }
+
+    .report-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 560px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: right;
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 700;
+      background: rgba(11, 18, 31, 0.65);
+    }
+
+    .stats-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-mini-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .mini-stat {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      text-align: center;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-stat strong {
+      font-size: 0.96rem;
+      font-weight: 800;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .chart-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .trade-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .trade-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .side-buy {
+      color: #34d399;
+      font-weight: 800;
+    }
+
+    .side-sell {
+      color: #fb7185;
+      font-weight: 800;
+    }
+
+    .pnl-pos {
+      color: #34d399;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .pnl-neg {
+      color: #fb7185;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .note-box {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .note-box input {
+      flex: 1;
+      min-width: 170px;
+      margin-top: 0;
+    }
+
+    .saved-note {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      padding: 5px 8px;
+      border-radius: 7px;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .params-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .param-cell {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .param-cell label {
+      margin-top: 0;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .param-key-hint {
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 5px;
+    }
+
+    .reminder-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .reminder-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .reminder-stepper .btn {
+      padding: 8px 12px;
+      min-width: 44px;
+    }
+
+    .reminder-display {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-align: center;
+      color: var(--accent-blue);
+      direction: ltr;
+    }
+
+    .reminder-status-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .reminder-status-box strong {
+      color: var(--text-primary);
+    }
+
+    .reminder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .reminder-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.79rem;
+    }
+
+    .reminder-item-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .reminder-item-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .reminder-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    pre {
+      background: #070b12;
+      color: #cbd5e1;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 0.75rem;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      margin: 0;
+      max-height: 240px;
+    }
+
+    /* پنجره شناور جمع‌شونده (پیش‌نمایش وب + هماهنگ با پنجره شناور اندروید) */
+    .floating-hud-root {
+      position: fixed;
+      left: 0;
+      top: 145px;
+      z-index: 9999;
+      display: flex;
+      align-items: flex-start;
+      direction: rtl;
+      user-select: none;
+    }
+
+    .floating-hud-root.hidden-hud {
+      display: none !important;
+    }
+
+    .floating-hud-tab {
+      width: 34px;
+      height: 54px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #06101d;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-left: none;
+      border-radius: 0 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+
+    .floating-hud-panel {
+      width: 215px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-left: none;
+      border-radius: 0 16px 16px 0;
+      padding: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .floating-hud-root.collapsed .floating-hud-panel {
+      display: none;
+    }
+
+    .fhud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 6px;
+    }
+
+    .fhud-sym-select {
+      padding: 4px 6px !important;
+      font-size: 0.75rem !important;
+      font-weight: 800;
+      width: auto !important;
+      min-width: 84px;
+      direction: ltr;
+    }
+
+    .fhud-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+    }
+
+    .fhud-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #f59e0b;
+      color: #090d16;
+      font-size: 0.62rem;
+      font-weight: 800;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 3px;
+    }
+
+    .fhud-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .fhud-metric-box {
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 5px 6px;
+      text-align: center;
+    }
+
+    .fhud-metric-box span {
+      display: block;
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+    }
+
+    .fhud-metric-box strong {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      direction: ltr;
+      display: block;
+    }
+
+    .fhud-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .fhud-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .fhud-btn.buy {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130d;
+    }
+
+    .fhud-btn.sell {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+    }
+
+    .fhud-btn small {
+      font-size: 0.64rem;
+      opacity: 0.9;
+      direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <!-- پنجره شناور جمع‌شونده (در نسخه اندروید روی کل صفحه گوشی نمایش داده می‌شود) -->
+  <aside id="floatingHudRoot" class="floating-hud-root hidden-hud" aria-label="پنجره شناور سریع">
+    <div class="floating-hud-panel">
+      <div class="fhud-top">
+        <select id="fhudSymbolSelect" class="fhud-sym-select" onchange="onFloatingSymbolChange()" title="انتخاب نماد"></select>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" class="fhud-icon-btn" onclick="openAppToPending()" title="درخواست‌های در انتظار تایید">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span class="fhud-badge" id="fhudPendingBadge">0</span>
+          </button>
+          <button type="button" class="fhud-icon-btn" onclick="bringAppToFront()" title="باز کردن کامل نرم‌افزار">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6"></path>
+              <path d="M10 14L21 3"></path>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="fhud-metrics">
+        <div class="fhud-metric-box">
+          <span>معاملات نماد</span>
+          <strong id="fhudSymTrades">0 / 5</strong>
+        </div>
+        <div class="fhud-metric-box">
+          <span>ریسک روزانه</span>
+          <strong id="fhudDailyRisk">$0 / $200</strong>
+        </div>
+      </div>
+
+      <div class="fhud-actions">
+        <button type="button" class="fhud-btn buy" onclick="triggerFloatingTrade('buy')">
+          <span>▲ BUY</span>
+          <small id="fhudBuyLot">0.02</small>
+        </button>
+        <button type="button" class="fhud-btn sell" onclick="triggerFloatingTrade('sell')">
+          <span>▼ SELL</span>
+          <small id="fhudSellLot">0.02</small>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="floating-hud-tab" id="floatingHudTab" onclick="toggleFloatingHudCollapse()" title="جمع کردن یا باز کردن زبانه پنجره شناور">
+      <span>RG</span>
+      <span id="floatingHudArrow">◀</span>
+    </button>
+  </aside>
+
+  <div class="app-container">
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-box">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">RiskGuard — مرکز کنترل ریسک و تایید معاملات</h1>
+            <p class="brand-sub">اتصال زنده به API • مدیریت درخواست‌ها، تاریخچه معاملات و سود / زیان روزانه</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="eaStatusPill" class="status-pill ea-offline" title="وضعیت اتصال و Heartbeat اکسپرت متاتریدر">
+            <span class="dot"></span>
+            <span id="eaStatusText">اکسپرت: در حال بررسی...</span>
+          </span>
+          <span id="lockPill" class="status-pill unlocked">
+            <span class="dot"></span>
+            <span id="lockPillText">وضعیت قفل: باز</span>
+          </span>
+          <button type="button" id="floatingToggleBtn" class="btn btn-overlay-toggle" onclick="toggleFloatingOverlay()">
+            <span>پنجره شناور: خاموش</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="refreshAllData()">به‌روزرسانی کامل</button>
+        </div>
+      </div>
+
+      <div class="header-clock-bar" aria-label="ساعت دیجیتال و تفاوت ساعت بروکر">
+        <div class="clock-readouts">
+          <div class="clock-block">
+            <span class="clock-label">ساعت محلی / سیستم</span>
+            <span class="clock-digits" id="localDigitalClock">--:--:--</span>
+          </div>
+          <div class="clock-block">
+            <span class="clock-label">ساعت بروکر</span>
+            <span class="clock-digits broker" id="brokerDigitalClock">--:--:--</span>
+          </div>
+          <span class="clock-offset-badge" id="brokerOffsetBadge">تفاوت: +00:00</span>
+        </div>
+
+        <div class="clock-controls">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="adjustBrokerOffset(-1)" title="کم کردن یک ساعت">-1h</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="adjustBrokerOffset(-0.5)" title="کم کردن ۳۰ دقیقه">-30m</button>
+          <input
+            id="brokerOffsetInput"
+            type="number"
+            step="0.5"
+            min="-14"
+            max="14"
+            value="0"
+            class="clock-offset-input"
+            title="تفاوت ساعت بروکر نسبت به ساعت سیستم (به ساعت، مثال: 2 یا -3.5)"
+            oninput="onBrokerOffsetManualInput()"
+          />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="adjustBrokerOffset(0.5)" title="اضافه کردن ۳۰ دقیقه">+30m</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="adjustBrokerOffset(1)" title="اضافه کردن یک ساعت">+1h</button>
+          <button type="button" class="btn btn-warn btn-sm" onclick="resetBrokerOffset()">ریست</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-label"><span>بالانس حساب</span><span></span></div>
+          <div class="kpi-value" id="kpiBalance">--</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>اکوئیتی لحظه‌ای</span><span></span></div>
+          <div class="kpi-value" id="kpiEquity">--</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>معامله باقی‌مانده امروز</span><span id="kpiTradesRatio">--</span></div>
+          <div class="kpi-value" id="kpiTradesLeft">--</div>
+          <div class="progress-track"><div class="progress-fill" id="barTrades" style="width: 0%;"></div></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>ریسک استفاده شده</span><span id="kpiRiskPct">0%</span></div>
+          <div class="kpi-value" id="kpiRiskUsed">$0.00</div>
+          <div class="progress-track"><div class="progress-fill" id="barRisk" style="width: 0%;"></div></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>ریسک مجاز باقی‌مانده</span><span></span></div>
+          <div class="kpi-value" id="kpiRiskRem">$0.00</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>در انتظار تایید</span><span>درخواست</span></div>
+          <div class="kpi-value" id="kpiPending">0</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="cards-grid">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">⚡</div>
+            <h2 class="card-title">ثبت درخواست معامله (Buy/Sell)</h2>
+          </div>
+        </div>
+        <div class="order-card-body">
+          <div class="order-fields">
+            <div class="symbol-chips" id="symbolChips"></div>
+            <label for="tradeSymbol">نماد معاملاتی (Symbol)</label>
+            <input id="tradeSymbol" type="text" dir="ltr" value="XAUUSD" onchange="onSymbolChanged()" />
+            <label for="symbolLot">حجم معامله اختصاصی این نماد (Lot)</label>
+            <input id="symbolLot" type="number" step="0.01" min="0.01" dir="ltr" value="0.02" oninput="saveSymbolLot()" />
+          </div>
+          <div class="trade-action-grid">
+            <button type="button" class="btn-trade-hero buy-hero" onclick="triggerTradeOrder('buy')">
+              <span class="trade-hero-icon-wrap" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                  <polyline points="16 7 22 7 22 13"></polyline>
+                </svg>
+              </span>
+              <span class="trade-hero-title">خرید (BUY)</span>
+              <span class="trade-hero-sub" id="heroBuyBadge">LONG • 0.02 LOT</span>
+            </button>
+
+            <button type="button" class="btn-trade-hero sell-hero" onclick="triggerTradeOrder('sell')">
+              <span class="trade-hero-icon-wrap" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+                  <polyline points="16 17 22 17 22 11"></polyline>
+                </svg>
+              </span>
+              <span class="trade-hero-title">فروش (SELL)</span>
+              <span class="trade-hero-sub" id="heroSellBadge">SHORT • 0.02 LOT</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card span-2-desktop" id="pendingConfirmationsCard">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">✓</div>
+            <h2 class="card-title">درخواست‌های در انتظار تایید و پاسخ سوالات</h2>
+          </div>
+          <div class="header-actions">
+            <span class="badge-count" id="pendingBadge">0 درخواست</span>
+            <button type="button" class="btn btn-secondary" onclick="syncConfirmationsFromServer(true)">همگام‌سازی درخواست‌ها</button>
+          </div>
+        </div>
+
+        <label for="pendingSelect">انتخاب درخواست (شناسه و مشخصات خودکار پر می‌شوند)</label>
+        <select id="pendingSelect" onchange="onPendingSelected()"></select>
+
+        <div class="pending-meta" id="pendingDetailsBar">
+          <span>شناسه: <strong id="metaId">--</strong></span>
+          <span>نماد: <strong id="metaSymbol">--</strong></span>
+          <span>جهت: <strong id="metaSide">--</strong></span>
+          <span>حجم: <strong id="metaVol">--</strong></span>
+          <span>وضعیت: <strong id="metaStatus">--</strong></span>
+        </div>
+
+        <label for="confId">شناسه درخواست (confirmation_id)</label>
+        <input id="confId" type="text" dir="ltr" placeholder="با ثبت سفارش یا انتخاب از لیست خودکار پر می‌شود" oninput="onManualConfIdInput()" />
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="setAllAnswers(true)">همه سوالات درست (TRUE)</button>
+          <button type="button" class="btn btn-secondary" onclick="setAllAnswers(false)">همه سوالات غلط (FALSE)</button>
+        </div>
+
+        <div class="quiz-list" id="quizList"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-buy" onclick="submitDecision('approved')">تایید درخواست (Approved)</button>
+          <button type="button" class="btn btn-sell" onclick="submitDecision('rejected')">رد درخواست (Rejected)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">i</div>
+            <h2 class="card-title">گزارش جامع موارد مهم</h2>
+          </div>
+        </div>
+        <div id="fullReportBox" style="font-size:0.83rem; display: flex; flex-direction:column; gap:7px;"></div>
+      </section>
+
+      <section class="card span-2-desktop">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">📊</div>
+            <h2 class="card-title">تاریخچه معاملات و سود و زیان روزانه</h2>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="loadTradesAndHistory(true)">همگام‌سازی تاریخچه</button>
+        </div>
+
+        <div class="stats-mini-grid">
+          <div class="mini-stat"><span>سود / زیان روزانه</span><strong id="repDailyPnl">$0.00</strong></div>
+          <div class="mini-stat"><span>تعداد معاملات ثبت شده</span><strong id="repTradesCount">0</strong></div>
+          <div class="mini-stat"><span>نرخ برد (Win Rate)</span><strong id="repWinRate">0%</strong></div>
+          <div class="mini-stat"><span>باخت پیاپی فعلی</span><strong id="repConsecLoss">0 / 3</strong></div>
+        </div>
+
+        <div class="chart-box">
+          <svg id="pnlChartSvg" viewBox="0 0 600 140" width="100%" height="135" role="img" aria-label="نمودار سود و زیان معاملات">
+            <line x1="20" y1="115" x2="580" y2="115" stroke="rgba(148,163,184,0.2)" stroke-dasharray="4 4"></line>
+            <line x1="20" y1="70" x2="580" y2="70" stroke="rgba(148,163,184,0.14)" stroke-dasharray="4 4"></line>
+            <line x1="20" y1="25" x2="580" y2="25" stroke="rgba(148,163,184,0.14)" stroke-dasharray="4 4"></line>
+            <polyline id="pnlLine" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="20,90 580,90"></polyline>
+          </svg>
+        </div>
+
+        <div class="report-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>تیکت / شناسه</th>
+                <th>نماد</th>
+                <th>جهت</th>
+                <th>حجم</th>
+                <th>قیمت</th>
+                <th>سود / زیان</th>
+                <th>یادداشت</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">✎</div>
+            <h2 class="card-title">معاملات فعال و ثبت نظر</h2>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="loadTradesAndHistory(true)">به‌روزرسانی</button>
+        </div>
+        <div id="activeTradesContainer"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">🔌</div>
+            <h2 class="card-title">اتصال سرور API</h2>
+          </div>
+        </div>
+        <label for="apiUrl">آدرس پایه سرور (API Base URL)</label>
+        <input id="apiUrl" type="text" dir="ltr" value="http://192.168.43.72:8000" />
+        <label for="apiKey">کلید امنیتی (X-API-Key)</label>
+        <input id="apiKey" type="text" dir="ltr" value="LScIleorRsQ3T_dGiHulKW6ntlYHpdi8UnL1VKJ8v08" />
+        <label for="eaId">شناسه اکسپرت (EA ID)</label>
+        <input id="eaId" type="text" dir="ltr" value="mt5-vps-01" />
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveConnectionConfig()">ذخیره اتصال</button>
+          <button type="button" class="btn btn-secondary" onclick="checkHealth(true)">تست health</button>
+          <button type="button" class="btn btn-secondary" onclick="exportFullConfig()">خروجی JSON تنظیمات</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">⚙</div>
+            <h2 class="card-title">تنظیمات فارسی اکسپرت</h2>
+          </div>
+        </div>
+        <div class="params-grid" id="eaParamsGrid"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveEaSettings()">ذخیره پارامترها</button>
+          <button type="button" class="btn btn-warn" onclick="resetEaSettings()">پیش‌فرض</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">🔔</div>
+            <h2 class="card-title">پنل یادآور و نوتیفیکیشن تکرارشونده</h2>
+          </div>
+          <span class="badge-count" id="reminderBadge">0 فعال</span>
+        </div>
+
+        <label for="reminderTitleInput">عنوان یا متن یادآور</label>
+        <input id="reminderTitleInput" type="text" placeholder="مثال: بررسی ریسک روزانه یا چک کردن معامله" value="بررسی وضعیت معامله و ریسک" />
+
+        <label>بازه زمانی تکرار (گزینه‌های سریع)</label>
+        <div class="reminder-presets" id="reminderPresets">
+          <button type="button" class="chip-btn" data-mins="60" onclick="selectReminderPreset(60)">۱ ساعته (60m)</button>
+          <button type="button" class="chip-btn" data-mins="30" onclick="selectReminderPreset(30)">۳۰ دقیقه (30m)</button>
+          <button type="button" class="chip-btn active" data-mins="15" onclick="selectReminderPreset(15)">۱۵ دقیقه (15m)</button>
+          <button type="button" class="chip-btn" data-mins="5" onclick="selectReminderPreset(5)">۵ دقیقه (5m)</button>
+        </div>
+
+        <label for="reminderMinutesInput">تنظیم دقیق زمان یادآور (دقیقه — قابلیت کم و زیاد کردن)</label>
+        <div class="reminder-stepper">
+          <button type="button" class="btn btn-secondary" onclick="adjustReminderMinutes(-5)" title="کم کردن ۵ دقیقه">-5</button>
+          <button type="button" class="btn btn-secondary" onclick="adjustReminderMinutes(-1)" title="کم کردن ۱ دقیقه">-</button>
+          <input id="reminderMinutesInput" type="number" min="1" max="1440" step="1" dir="ltr" value="15" oninput="onReminderMinutesManual()" class="reminder-display" />
+          <button type="button" class="btn btn-secondary" onclick="adjustReminderMinutes(1)" title="زیاد کردن ۱ دقیقه">+</button>
+          <button type="button" class="btn btn-secondary" onclick="adjustReminderMinutes(5)" title="زیاد کردن ۵ دقیقه">+5</button>
+        </div>
+
+        <div class="reminder-status-box" id="reminderStatusBox">
+          <div>وضعیت نوتیفیکیشن: <strong id="reminderNotifPerm">در حال بررسی...</strong></div>
+          <div>تایمر تکرارشونده: <strong id="reminderLoopState">غیرفعال</strong></div>
+          <div>یادآوری بعدی: <strong id="reminderNextTime">--</strong></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="requestNotificationPermission()">فعال‌سازی نوتیفیکیشن</button>
+          <button type="button" class="btn btn-buy" onclick="startOrAddReminder()">شروع / افزودن یادآور</button>
+          <button type="button" class="btn btn-warn" onclick="testReminderNotificationNow()">تست فوری</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="stopAllReminders()">توقف همه یادآورها</button>
+        </div>
+
+        <div class="reminder-list" id="remindersListBox"></div>
+      </section>
+
+      <section class="card span-2">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-chip">{}</div>
+            <h2 class="card-title">خروجی JSON و گزارش رویدادها</h2>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="showOutput({ cleared: true })">پاکسازی</button>
+        </div>
+        <pre id="outputBox">{ "status": "ready" }</pre>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const BROKER_OFFSET_KEY = "rg_broker_clock_offset_hours_v1";
+    let brokerOffsetHours = 0;
+
+    function loadBrokerOffset() {
+      try {
+        const raw = localStorage.getItem(BROKER_OFFSET_KEY);
+        if (raw !== null) {
+          const val = parseFloat(raw);
+          if (Number.isFinite(val)) {
+            brokerOffsetHours = Math.max(-14, Math.min(14, val));
+          }
+        }
+      } catch (_) {}
+      syncBrokerOffsetControls();
+    }
+
+    function saveBrokerOffset() {
+      try {
+        localStorage.setItem(BROKER_OFFSET_KEY, String(brokerOffsetHours));
+      } catch (_) {}
+    }
+
+    function formatOffsetLabel(hoursVal) {
+      const totalMins = Math.round(hoursVal * 60);
+      const sign = totalMins >= 0 ? "+" : "-";
+      const absMins = Math.abs(totalMins);
+      const hh = String(Math.floor(absMins / 60)).padStart(2, "0");
+      const mm = String(absMins % 60).padStart(2, "0");
+      return `تفاوت: ${sign}${hh}:${mm}`;
+    }
+
+    function syncBrokerOffsetControls() {
+      const input = document.getElementById("brokerOffsetInput");
+      const badge = document.getElementById("brokerOffsetBadge");
+      if (input) input.value = String(brokerOffsetHours);
+      if (badge) badge.textContent = formatOffsetLabel(brokerOffsetHours);
+      updateDigitalClocks();
+    }
+
+    function setBrokerOffset(val) {
+      const num = parseFloat(val);
+      if (!Number.isFinite(num)) return;
+      brokerOffsetHours = Math.max(-14, Math.min(14, Math.round(num * 2) / 2));
+      saveBrokerOffset();
+      syncBrokerOffsetControls();
+    }
+
+    function adjustBrokerOffset(deltaHours) {
+      setBrokerOffset(brokerOffsetHours + Number(deltaHours || 0));
+    }
+
+    function onBrokerOffsetManualInput() {
+      const input = document.getElementById("brokerOffsetInput");
+      if (!input) return;
+      const num = parseFloat(input.value);
+      if (!Number.isFinite(num)) return;
+      brokerOffsetHours = Math.max(-14, Math.min(14, num));
+      saveBrokerOffset();
+      const badge = document.getElementById("brokerOffsetBadge");
+      if (badge) badge.textContent = formatOffsetLabel(brokerOffsetHours);
+      updateDigitalClocks();
+    }
+
+    function resetBrokerOffset() {
+      brokerOffsetHours = 0;
+      saveBrokerOffset();
+      syncBrokerOffsetControls();
+    }
+
+    function formatHmsFromDate(d) {
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function updateDigitalClocks() {
+      const now = new Date();
+      const localEl = document.getElementById("localDigitalClock");
+      const brokerEl = document.getElementById("brokerDigitalClock");
+      if (localEl) {
+        localEl.textContent = formatHmsFromDate(now);
+      }
+      if (brokerEl) {
+        const brokerDate = new Date(now.getTime() + brokerOffsetHours * 3600 * 1000);
+        brokerEl.textContent = formatHmsFromDate(brokerDate);
+      }
+    }
+
+    const REMINDERS_KEY = "rg_recurring_reminders_v1";
+    let reminderMinutesValue = 15;
+    let remindersState = [];
+
+    function loadRemindersState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(REMINDERS_KEY) || "[]");
+        if (Array.isArray(parsed)) {
+          remindersState = parsed;
+        }
+      } catch (_) {
+        remindersState = [];
+      }
+    }
+
+    function saveRemindersState() {
+      localStorage.setItem(REMINDERS_KEY, JSON.stringify(remindersState));
+    }
+
+    function updateReminderPresetButtons() {
+      const buttons = document.querySelectorAll("#reminderPresets .chip-btn");
+      buttons.forEach((btn) => {
+        const mins = Number(btn.getAttribute("data-mins"));
+        if (mins === Number(reminderMinutesValue)) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function setReminderMinutes(mins) {
+      const clean = Math.max(1, Math.min(1440, Math.round(Number(mins) || 15)));
+      reminderMinutesValue = clean;
+      const input = document.getElementById("reminderMinutesInput");
+      if (input) input.value = String(clean);
+      updateReminderPresetButtons();
+      renderRemindersUI();
+    }
+
+    function selectReminderPreset(mins) {
+      setReminderMinutes(mins);
+    }
+
+    function adjustReminderMinutes(delta) {
+      setReminderMinutes(reminderMinutesValue + Number(delta || 0));
+    }
+
+    function onReminderMinutesManual() {
+      const input = document.getElementById("reminderMinutesInput");
+      if (!input) return;
+      const val = Number(input.value);
+      if (Number.isFinite(val) && val >= 1) {
+        reminderMinutesValue = Math.max(1, Math.min(1440, Math.round(val)));
+        updateReminderPresetButtons();
+        renderRemindersUI();
+      }
+    }
+
+    function getNotifPermissionLabel() {
+      if (!("Notification" in window)) return "پشتیبانی نمی‌شود در این مرورگر";
+      if (Notification.permission === "granted") return "مجاز و فعال (Granted)";
+      if (Notification.permission === "denied") return "مسدود شده (Denied)";
+      return "نیاز به اجازه (Default)";
+    }
+
+    function playReminderBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch (_) {}
+    }
+
+    function dispatchReminderNotification(title, body) {
+      playReminderBeep();
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, {
+            body,
+            tag: "riskguard-reminder",
+            renotify: true
+          });
+        } catch (_) {}
+      }
+      showOutput({
+        reminder_alert: true,
+        title,
+        message: body,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    async function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        renderRemindersUI();
+        showOutput({ ok: false, message: "مرورگر فعلی از Web Notification پشتیبانی نمی‌کند." });
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      renderRemindersUI();
+      showOutput({ ok: true, notification_permission: perm });
+    }
+
+    function startOrAddReminder() {
+      const titleEl = document.getElementById("reminderTitleInput");
+      const title = (titleEl && titleEl.value.trim()) || "یادآور تکرارشونده RiskGuard";
+      const intervalMins = Math.max(1, Math.min(1440, Math.round(Number(reminderMinutesValue) || 15)));
+      const now = Date.now();
+      const newReminder = {
+        id: "rem-" + now + "-" + Math.floor(Math.random() * 1000),
+        title,
+        intervalMinutes: intervalMins,
+        active: true,
+        nextTriggerAt: now + intervalMins * 60 * 1000
+      };
+      remindersState.unshift(newReminder);
+      saveRemindersState();
+      renderRemindersUI();
+      showOutput({
+        ok: true,
+        message: `یادآور تکرارشونده هر ${intervalMins} دقیقه فعال شد.`,
+        reminder: newReminder
+      });
+    }
+
+    function toggleReminderItem(id) {
+      const item = remindersState.find((r) => r.id === id);
+      if (!item) return;
+      item.active = !item.active;
+      if (item.active) {
+        item.nextTriggerAt = Date.now() + item.intervalMinutes * 60 * 1000;
+      }
+      saveRemindersState();
+      renderRemindersUI();
+    }
+
+    function deleteReminderItem(id) {
+      remindersState = remindersState.filter((r) => r.id !== id);
+      saveRemindersState();
+      renderRemindersUI();
+    }
+
+    function stopAllReminders() {
+      remindersState.forEach((r) => {
+        r.active = false;
+      });
+      saveRemindersState();
+      renderRemindersUI();
+      showOutput({ ok: true, message: "همه یادآورهای تکرارشونده متوقف شدند." });
+    }
+
+    function testReminderNotificationNow() {
+      const titleEl = document.getElementById("reminderTitleInput");
+      const title = (titleEl && titleEl.value.trim()) || "یادآور تست RiskGuard";
+      dispatchReminderNotification(
+        `🔔 ${title}`,
+        `یادآور تکرارشونده تنظیم‌شده روی ${reminderMinutesValue} دقیقه`
+      );
+    }
+
+    function formatTimeFa(ts) {
+      if (!ts) return "--";
+      try {
+        return new Date(ts).toLocaleTimeString("fa-IR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      } catch (_) {
+        return new Date(ts).toLocaleTimeString();
+      }
+    }
+
+    function renderRemindersUI() {
+      const activeItems = remindersState.filter((r) => r.active);
+      const badge = document.getElementById("reminderBadge");
+      if (badge) badge.textContent = `${activeItems.length} فعال`;
+
+      const permEl = document.getElementById("reminderNotifPerm");
+      if (permEl) permEl.textContent = getNotifPermissionLabel();
+
+      const loopEl = document.getElementById("reminderLoopState");
+      if (loopEl) loopEl.textContent = activeItems.length ? `فعال (${activeItems.length} یادآور)` : "غیرفعال";
+
+      const nextEl = document.getElementById("reminderNextTime");
+      if (nextEl) {
+        if (!activeItems.length) {
+          nextEl.textContent = "--";
+        } else {
+          const earliest = activeItems.reduce((minTs, cur) =>
+            cur.nextTriggerAt < minTs ? cur.nextTriggerAt : minTs, activeItems[0].nextTriggerAt);
+          nextEl.textContent = formatTimeFa(earliest);
+        }
+      }
+
+      const listBox = document.getElementById("remindersListBox");
+      if (!listBox) return;
+      if (!remindersState.length) {
+        listBox.innerHTML = `<div style="color:var(--text-secondary); font-size:0.78rem;">هنوز یادآوری ثبت نشده است.</div>`;
+        return;
+      }
+
+      listBox.innerHTML = remindersState
+        .map(
+          (r) => `
+            <div class="reminder-item">
+              <div class="reminder-item-meta">
+                <span class="reminder-item-title">${r.title}</span>
+                <span class="reminder-item-sub">هر ${r.intervalMinutes} دقیقه • ${
+                  r.active ? `بعدی: ${formatTimeFa(r.nextTriggerAt)}` : "متوقف شده"
+                }</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.74rem;" onclick="toggleReminderItem('${r.id}')">${
+                  r.active ? "توقف" : "ادامه"
+                }</button>
+                <button type="button" class="btn btn-warn" style="padding:5px 9px; font-size:0.74rem;" onclick="deleteReminderItem('${r.id}')">حذف</button>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function tickRemindersLoop() {
+      const now = Date.now();
+      let changed = false;
+      remindersState.forEach((r) => {
+        if (r.active && now >= r.nextTriggerAt) {
+          r.nextTriggerAt = now + Math.max(1, r.intervalMinutes) * 60 * 1000;
+          changed = true;
+          dispatchReminderNotification(
+            `🔔 یادآور تکرارشونده (${r.intervalMinutes} دقیقه)`,
+            r.title
+          );
+        }
+      });
+      if (changed) {
+        saveRemindersState();
+      }
+      renderRemindersUI();
+    }
+
+    const CFG_KEY = "rg_final_cfg_v2";
+    const LOTS_KEY = "rg_final_lots_v2";
+    const EA_PARAMS_KEY = "rg_final_ea_params_v2";
+    const NOTES_KEY = "rg_final_notes_v2";
+    const TRACKED_IDS_KEY = "rg_tracked_conf_ids_v2";
+    const OVERLAY_STATE_KEY = "rg_floating_overlay_enabled_v1";
+
+    const DEFAULT_LOTS = {
+      XAUUSD: "0.02",
+      GBPUSD: "0.10",
+      USDJPY: "0.10",
+      EURJPY: "0.10"
+    };
+
+    const DEFAULT_QUESTIONS = [
+      "آیا معامله بر اساس قوانین استراتژی است؟",
+      "آیا حجم معامله با حد ریسک حساب هماهنگ است؟",
+      "آیا حاضری ۷ سال شکست را کنار بگذاری؟",
+      "آیا خبر مهم یا اسپرد غیر عادی در این لحظه وجود ندارد؟",
+      "آیا ورود فعلی بدون احساسات و طبق پلن است؟"
+    ];
+
+    const DEFAULT_EA_PARAMS = [
+      { key: "InpMonitorOnly", labelFa: "حالت فقط پایش بدون بستن/باز کردن سفارش", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpResetDailyLockOnInit", labelFa: "ریست قفل روزانه هنگام شروع اکسپرت", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpUseDailyLossLimit", labelFa: "کنترل حد زیان روزانه حساب", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpUseDailyMoneyLimit", labelFa: "حد زیان روزانه به مبلغ ثابت ارزی", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpDailyLossMoney", labelFa: "حداکثر زیان روزانه به مبلغ ثابت", type: "number", value: "200.0" },
+      { key: "InpUseDailyEquityLimit", labelFa: "حد زیان روزانه بر اساس درصد اکوئیتی", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpDailyEquityPercent", labelFa: "حداکثر زیان روزانه بر اساس درصد اکوئیتی", type: "number", value: "2.0" },
+      { key: "InpUseDailyBalanceLimit", labelFa: "حد زیان روزانه بر اساس درصد بالانس", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpDailyBalancePercent", labelFa: "حداکثر زیان روزانه بر اساس درصد بالانس", type: "number", value: "2.0" },
+      { key: "InpIncludeFloatingPL", labelFa: "لحاظ کردن سود/زیان شناور در زیان روزانه", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpUsePositionRiskLimit", labelFa: "فعال‌سازی سقف ریسک هر پوزیشن", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpPositionRiskByMoney", labelFa: "سقف ریسک پوزیشن به مبلغ ثابت", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpPositionRiskMoney", labelFa: "سقف ریسک ارزی هر پوزیشن", type: "number", value: "50.0" },
+      { key: "InpPositionRiskByPercent", labelFa: "سقف ریسک پوزیشن به درصد", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpPositionRiskPercent", labelFa: "سقف ریسک درصدی هر پوزیشن", type: "number", value: "1.0" },
+      { key: "InpRiskPercentUsesEquity", labelFa: "مبنای درصد ریسک اکوئیتی باشد", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpUseNoStopRule", labelFa: "بستن پوزیشن بدون حد ضرر (SL)", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpNoStopGraceMinutes", labelFa: "مهلت تعیین SL برای پوزیشن جدید (دقیقه)", type: "number", value: "5" },
+      { key: "InpUseDailySymbolTradeLimit", labelFa: "محدودیت تعداد معامله روزانه هر نماد", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpMaxTradesPerSymbolPerDay", labelFa: "حداکثر معامله مجاز هر نماد در روز", type: "number", value: "5" },
+      { key: "InpUseTradingHours", labelFa: "فعال‌سازی محدوده ساعات معامله", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpTradingStartHour", labelFa: "ساعت شروع معامله", type: "number", value: "8" },
+      { key: "InpTradingStartMinute", labelFa: "دقیقه شروع معامله", type: "number", value: "0" },
+      { key: "InpTradingEndHour", labelFa: "ساعت پایان معامله", type: "number", value: "20" },
+      { key: "InpTradingEndMinute", labelFa: "دقیقه پایان معامله", type: "number", value: "0" },
+      { key: "InpUseConsecutiveLossLimit", labelFa: "قفل حساب پس از باخت پیاپی", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpMaxConsecutiveLosses", labelFa: "حداکثر باخت پیاپی مجاز قبل از قفل", type: "number", value: "3" },
+      { key: "InpUseBreakEven", labelFa: "انتقال خودکار حد ضرر به سربه‌سر", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpBreakEvenTriggerPoints", labelFa: "سود لازم برای سربه‌سر شدن (پوینت)", type: "number", value: "200" },
+      { key: "InpBreakEvenOffsetPoints", labelFa: "فاصله اضافه سربه‌سر (پوینت)", type: "number", value: "0" },
+      { key: "InpUseFixedTrailing", labelFa: "فعال‌سازی تریلینگ استاپ ثابت", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpTrailingStartPoints", labelFa: "شروع تریلینگ ثابت (پوینت)", type: "number", value: "300" },
+      { key: "InpTrailingDistancePoints", labelFa: "فاصله تریلینگ استاپ تا قیمت (پوینت)", type: "number", value: "200" },
+      { key: "InpTrailingStepPoints", labelFa: "حداقل گام تریلینگ استاپ (پوینت)", type: "number", value: "20" },
+      { key: "InpUseATRTrailing", labelFa: "فعال‌سازی تریلینگ پویا با ATR", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpATRTimeframe", labelFa: "تایم‌فریم ATR", type: "select", options: ["PERIOD_M1", "PERIOD_M5", "PERIOD_M15", "PERIOD_M30", "PERIOD_H1", "PERIOD_H4", "PERIOD_D1"], value: "PERIOD_M15" },
+      { key: "InpATRPeriod", labelFa: "دوره ATR", type: "number", value: "14" },
+      { key: "InpATRMultiplier", labelFa: "ضریب ATR در تریلینگ استاپ", type: "number", value: "2.0" },
+      { key: "InpUseSwingTrailing", labelFa: "تریلینگ استاپ سقف / کف نوسان", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpSwingTimeframe", labelFa: "تایم‌فریم نوسان", type: "select", options: ["PERIOD_M1", "PERIOD_M5", "PERIOD_M15", "PERIOD_M30", "PERIOD_H1", "PERIOD_H4", "PERIOD_D1"], value: "PERIOD_M15" },
+      { key: "InpSwingLookbackBars", labelFa: "تعداد کندل بررسی سقف / کف", type: "number", value: "10" },
+      { key: "InpSwingBufferPoints", labelFa: "بافر حفاظتی سقف / کف (پوینت)", type: "number", value: "20" },
+      { key: "InpUseManualNewsFilter", labelFa: "فعال‌سازی فیلتر دستی خبر", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpManualNewsTimes", labelFa: "ساعت‌های خبر دستی (مثال: 13:30,15:00)", type: "text", value: "" },
+      { key: "InpNewsBlockMinutesBefore", labelFa: "مسدودسازی قبل از خبر (دقیقه)", type: "number", value: "15" },
+      { key: "InpNewsBlockMinutesAfter", labelFa: "مسدودسازی بعد از خبر (دقیقه)", type: "number", value: "15" },
+      { key: "InpEnableOrderPanel", labelFa: "نمایش پنل سفارشات روی چارت", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpPanelOrderVolume", labelFa: "حجم پیش‌فرض سفارش در پنل", type: "number", value: "0.01" },
+      { key: "InpPanelSLPoints", labelFa: "حد ضرر پیش‌فرض (پوینت)", type: "number", value: "300" },
+      { key: "InpPanelTPPoints", labelFa: "حد سود پیش‌فرض (پوینت)", type: "number", value: "600" },
+      { key: "InpShowEstProfitLossBox", labelFa: "نمایش سود/زیان تخمینی", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpRequireApiApprovalForOrders", labelFa: "اجباری بودن تایید API قبل از ورود", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpOpenQuizOnOrderClick", labelFa: "باز شدن کارت سوالات قبل از ارسال به API", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpMinQuizPassPercent", labelFa: "حداقل درصد قبولی سوالات چک‌لیست", type: "number", value: "80.0" },
+      { key: "InpSymbolCooldownMinutes", labelFa: "مدت استراحت روی نماد پس از ورود (دقیقه)", type: "number", value: "5" },
+      { key: "InpAllowDirectWindowsApproval", labelFa: "تایید مستقیم در ویندوز بدون انتظار API", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpConfirmationTimeoutSeconds", labelFa: "مهلت انتظار تایید سفارش در API (ثانیه)", type: "number", value: "300" },
+      { key: "InpCommandPollSeconds", labelFa: "بازه استعلام وضعیت تایید از API (ثانیه)", type: "number", value: "3" },
+      { key: "InpMaxSpreadPoints", labelFa: "حداکثر اسپرد مجاز (پوینت)", type: "number", value: "80" },
+      { key: "InpMaxDeviationPoints", labelFa: "حداکثر انحراف قیمتی (پوینت)", type: "number", value: "20" },
+      { key: "InpRequireApprovalForManual", labelFa: "نیاز به تایید برای سفارش دستی جدید", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpManualApprovalTimeoutSec", labelFa: "مهلت تایید سفارش دستی (ثانیه)", type: "number", value: "300" },
+      { key: "InpCloseUnapprovedManualTrade", labelFa: "بستن معامله دستی تاییدنشده پس از مهلت", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpNotifyManualTradesToAPI", labelFa: "ارسال رویداد معاملات دستی به API", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpManualTradeEndpoint", labelFa: "مسیر ارسال رویداد معامله دستی", type: "text", value: "/v1/mobile/manual-trade" },
+      { key: "InpEnablePostEntryChecklist", labelFa: "فعال بودن چک‌لیست پس از ورود", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpChecklistTimeoutSeconds", labelFa: "مهلت تکمیل چک‌لیست (ثانیه)", type: "number", value: "120" },
+      { key: "InpChecklistMinimumPercent", labelFa: "حداقل درصد قبولی چک‌لیست پس از ورود", type: "number", value: "80.0" },
+      { key: "InpCloseOnChecklistTimeout", labelFa: "اقدام در صورت اتمام مهلت چک‌لیست", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpTimerSeconds", labelFa: "بازه تایمر اکسپرت (ثانیه)", type: "number", value: "1" },
+      { key: "InpEnableTerminalAlert", labelFa: "فعال بودن آلارم متاتریدر", type: "select", options: ["true", "false"], value: "true" },
+      { key: "InpPanelMinimizedStart", labelFa: "شروع پنل به صورت جمع‌شده", type: "select", options: ["true", "false"], value: "false" },
+      { key: "InpPanelX", labelFa: "موقعیت افقی پنل (X)", type: "number", value: "12" },
+      { key: "InpPanelY", labelFa: "موقعیت عمودی پنل (Y)", type: "number", value: "14" },
+      { key: "InpFontName", labelFa: "فونت پنل و جداول", type: "text", value: "Tahoma" },
+      { key: "InpFontSize", labelFa: "اندازه فونت اصلی", type: "number", value: "9" },
+      { key: "InpHeartbeatSeconds", labelFa: "بازه ارسال Heartbeat (ثانیه)", type: "number", value: "10" },
+      { key: "InpApiTimeoutMs", labelFa: "تایم‌اوت درخواست HTTP (میلی‌ثانیه)", type: "number", value: "3000" }
+    ];
+
+    const state = {
+      connected: false,
+      lastHealthText: "در انتظار بررسی",
+      eaActive: false,
+      eaLastHeartbeat: null,
+      eaStatusText: "اکسپرت: در حال بررسی...",
+      isLocked: false,
+      balance: null,
+      equity: null,
+      dailyTradesUsed: 0,
+      dailyTradesMax: 5,
+      riskUsed: 0,
+      riskMax: 200,
+      consecLosses: 0,
+      maxConsecLosses: 3,
+      dailyPnl: 0,
+      confirmationsMap: {},
+      tradesHistory: [],
+      symbolTradeCounts: {},
+      floatingOverlayEnabled: false
+    };
+
+    function showOutput(obj) {
+      document.getElementById("outputBox").textContent = JSON.stringify(obj, null, 2);
+    }
+
+    function getConnConfig() {
+      return {
+        baseUrl: document.getElementById("apiUrl").value.trim().replace(/\/+$/, ""),
+        apiKey: document.getElementById("apiKey").value.trim(),
+        eaId: document.getElementById("eaId").value.trim()
+      };
+    }
+
+    function saveConnectionConfig() {
+      localStorage.setItem(CFG_KEY, JSON.stringify(getConnConfig()));
+      showOutput({ ok: true, message: "تنظیمات اتصال ذخیره شد." });
+      refreshAllData();
+    }
+
+    function loadConnectionConfig() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+        if (!c) return;
+        if (c.baseUrl) document.getElementById("apiUrl").value = c.baseUrl;
+        if (c.apiKey) document.getElementById("apiKey").value = c.apiKey;
+        if (c.eaId) document.getElementById("eaId").value = c.eaId;
+      } catch (_) {}
+    }
+
+    async function apiFetch(path, options = {}) {
+      const cfg = getConnConfig();
+      const headers = Object.assign(
+        { "Content-Type": "application/json", "X-API-Key": cfg.apiKey },
+        options.headers || {}
+      );
+      const res = await fetch(cfg.baseUrl + path, Object.assign({}, options, { headers }));
+      const rawText = await res.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (_) {
+        parsed = { raw: rawText };
+      }
+      if (!res.ok) throw { status: res.status, body: parsed };
+      return parsed;
+    }
+
+    function getTrackedIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(TRACKED_IDS_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function addTrackedId(id) {
+      if (!id) return;
+      const current = getTrackedIds().filter((x) => x !== id);
+      current.unshift(id);
+      localStorage.setItem(TRACKED_IDS_KEY, JSON.stringify(current.slice(0, 25)));
+    }
+
+    function getSymbolLots() {
+      try {
+        return Object.assign({}, DEFAULT_LOTS, JSON.parse(localStorage.getItem(LOTS_KEY) || "{}"));
+      } catch (_) {
+        return { ...DEFAULT_LOTS };
+      }
+    }
+
+    function updateHeroTradeBadges() {
+      const lot = document.getElementById("symbolLot").value || "0.01";
+      const buyBadge = document.getElementById("heroBuyBadge");
+      const sellBadge = document.getElementById("heroSellBadge");
+      if (buyBadge) buyBadge.textContent = `LONG • ${lot} LOT`;
+      if (sellBadge) sellBadge.textContent = `SHORT • ${lot} LOT`;
+      syncFloatingHudData();
+    }
+
+    function renderSymbolChips() {
+      const lots = getSymbolLots();
+      const currentSym = document.getElementById("tradeSymbol").value.trim().toUpperCase();
+      document.getElementById("symbolChips").innerHTML = Object.keys(lots)
+        .map(
+          (sym) =>
+            `<button type="button" class="chip-btn ${sym === currentSym ? "active" : ""}" onclick="selectSymbol('${sym}')">${sym} (${lots[sym]})</button>`
+        )
+        .join("");
+
+      const fhudSel = document.getElementById("fhudSymbolSelect");
+      if (fhudSel) {
+        fhudSel.innerHTML = Object.keys(lots)
+          .map((sym) => `<option value="${sym}" ${sym === currentSym ? "selected" : ""}>${sym}</option>`)
+          .join("");
+      }
+      updateHeroTradeBadges();
+    }
+
+    function selectSymbol(sym) {
+      const lots = getSymbolLots();
+      document.getElementById("tradeSymbol").value = sym;
+      document.getElementById("symbolLot").value = lots[sym] || "0.01";
+      renderSymbolChips();
+    }
+
+    function onSymbolChanged() {
+      const sym = document.getElementById("tradeSymbol").value.trim().toUpperCase();
+      const lots = getSymbolLots();
+      if (!lots[sym]) {
+        lots[sym] = document.getElementById("symbolLot").value || "0.01";
+        localStorage.setItem(LOTS_KEY, JSON.stringify(lots));
+      } else {
+        document.getElementById("symbolLot").value = lots[sym];
+      }
+      renderSymbolChips();
+    }
+
+    function saveSymbolLot() {
+      const sym = document.getElementById("tradeSymbol").value.trim().toUpperCase() || "XAUUSD";
+      const lot = document.getElementById("symbolLot").value || "0.01";
+      const lots = getSymbolLots();
+      lots[sym] = lot;
+      localStorage.setItem(LOTS_KEY, JSON.stringify(lots));
+      renderSymbolChips();
+    }
+
+    function getMaxTradesPerSymbol() {
+      const params = getEaParams();
+      const found = params.find((p) => p.key === "InpMaxTradesPerSymbolPerDay");
+      const val = found ? parseInt(found.value, 10) : state.dailyTradesMax;
+      return Number.isFinite(val) && val > 0 ? val : Math.max(1, state.dailyTradesMax);
+    }
+
+    function getSymbolTodayTradesCount(sym) {
+      const upper = String(sym || "XAUUSD").toUpperCase();
+      if (typeof state.symbolTradeCounts[upper] === "number") {
+        return state.symbolTradeCounts[upper];
+      }
+      return state.tradesHistory.filter((t) => String(t.symbol || "").toUpperCase() === upper).length;
+    }
+
+    function syncFloatingHudData() {
+      const lots = getSymbolLots();
+      const fhudSel = document.getElementById("fhudSymbolSelect");
+      const activeSym = (fhudSel && fhudSel.value) || document.getElementById("tradeSymbol").value.trim().toUpperCase() || "XAUUSD";
+      const lotVal = lots[activeSym] || document.getElementById("symbolLot").value || "0.01";
+
+      const buyLotEl = document.getElementById("fhudBuyLot");
+      const sellLotEl = document.getElementById("fhudSellLot");
+      if (buyLotEl) buyLotEl.textContent = `${lotVal} LOT`;
+      if (sellLotEl) sellLotEl.textContent = `${lotVal} LOT`;
+
+      const symUsed = getSymbolTodayTradesCount(activeSym);
+      const symMax = getMaxTradesPerSymbol();
+      const symTradesEl = document.getElementById("fhudSymTrades");
+      if (symTradesEl) symTradesEl.textContent = `${symUsed} / ${symMax}`;
+
+      const riskEl = document.getElementById("fhudDailyRisk");
+      if (riskEl) riskEl.textContent = `$${Math.round(state.riskUsed)} / $${Math.round(state.riskMax)}`;
+
+      const pendingCount = getPendingItems().length;
+      const badgeEl = document.getElementById("fhudPendingBadge");
+      if (badgeEl) badgeEl.textContent = String(pendingCount);
+
+      // همگام‌سازی خودکار با پل بومی اندروید (در صورت تبدیل به APK)
+      if (window.RiskGuardNative && typeof window.RiskGuardNative.updateOverlayState === "function") {
+        try {
+          window.RiskGuardNative.updateOverlayState(
+            JSON.stringify({
+              enabled: state.floatingOverlayEnabled,
+              symbol: activeSym,
+              lot: lotVal,
+              symbolLots: lots,
+              symbolTradesUsed: symUsed,
+              symbolTradesMax: symMax,
+              riskUsed: state.riskUsed,
+              riskMax: state.riskMax,
+              pendingCount,
+              eaActive: state.eaActive,
+              isLocked: state.isLocked,
+              conn: getConnConfig()
+            })
+          );
+        } catch (_) {}
+      }
+    }
+
+    function onFloatingSymbolChange() {
+      const fhudSel = document.getElementById("fhudSymbolSelect");
+      if (!fhudSel) return;
+      selectSymbol(fhudSel.value);
+    }
+
+    function toggleFloatingHudCollapse() {
+      const root = document.getElementById("floatingHudRoot");
+      const arrow = document.getElementById("floatingHudArrow");
+      if (!root) return;
+      const collapsed = root.classList.toggle("collapsed");
+      if (arrow) arrow.textContent = collapsed ? "▶" : "◀";
+    }
+
+    function toggleFloatingOverlay(forceVal = null) {
+      state.floatingOverlayEnabled = typeof forceVal === "boolean" ? forceVal : !state.floatingOverlayEnabled;
+      try {
+        localStorage.setItem(OVERLAY_STATE_KEY, state.floatingOverlayEnabled ? "1" : "0");
+      } catch (_) {}
+
+      const root = document.getElementById("floatingHudRoot");
+      const btn = document.getElementById("floatingToggleBtn");
+      if (root) {
+        if (state.floatingOverlayEnabled) {
+          root.classList.remove("hidden-hud");
+        } else {
+          root.classList.add("hidden-hud");
+        }
+      }
+      if (btn) {
+        btn.classList.toggle("active-overlay", state.floatingOverlayEnabled);
+        btn.innerHTML = `<span>پنجره شناور: ${state.floatingOverlayEnabled ? "روشن" : "خاموش"}</span>`;
+      }
+
+      if (window.RiskGuardNative) {
+        try {
+          if (state.floatingOverlayEnabled && typeof window.RiskGuardNative.startOverlay === "function") {
+            window.RiskGuardNative.startOverlay();
+          } else if (!state.floatingOverlayEnabled && typeof window.RiskGuardNative.stopOverlay === "function") {
+            window.RiskGuardNative.stopOverlay();
+          }
+        } catch (_) {}
+      }
+      syncFloatingHudData();
+    }
+
+    function bringAppToFront() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.RiskGuardNative && typeof window.RiskGuardNative.openMainApp === "function") {
+        try {
+          window.RiskGuardNative.openMainApp();
+        } catch (_) {}
+      }
+    }
+
+    function openAppToPending() {
+      bringAppToFront();
+      const card = document.getElementById("pendingConfirmationsCard");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function triggerFloatingTrade(side) {
+      const fhudSel = document.getElementById("fhudSymbolSelect");
+      if (fhudSel && fhudSel.value) {
+        selectSymbol(fhudSel.value);
+      }
+      await triggerTradeOrder(side);
+      syncFloatingHudData();
+    }
+
+    function normalizeConfirmation(raw, fallback = {}) {
+      const id = raw.confirmation_id || raw.id || fallback.id || "";
+      const symbol = raw.symbol || fallback.symbol || "XAUUSD";
+      const side = String(raw.direction || raw.side || fallback.side || "buy").toLowerCase();
+      const volume = raw.volume ?? raw.lot ?? fallback.volume ?? 0.01;
+      const status = String(raw.status || fallback.status || "pending").toLowerCase();
+      const questions =
+        Array.isArray(raw.checklist) && raw.checklist.length
+          ? raw.checklist
+          : Array.isArray(fallback.questions) && fallback.questions.length
+          ? fallback.questions
+          : [...DEFAULT_QUESTIONS];
+
+      const existingAnswers = Array.isArray(fallback.answers) ? fallback.answers : questions.map(() => false);
+      let answers = questions.map((_, i) => Boolean(existingAnswers[i]));
+
+      if (raw.answers && typeof raw.answers === "object" && !Array.isArray(raw.answers)) {
+        answers = questions.map((q, idx) =>
+          raw.answers[q] !== undefined ? Boolean(raw.answers[q]) : Boolean(answers[idx])
+        );
+      }
+
+      return { id, symbol, side, volume, status, questions, answers };
+    }
+
+    async function fetchSingleConfirmation(confId) {
+      if (!confId) return null;
+      const cfg = getConnConfig();
+      const q = cfg.eaId ? `?ea_id=${encodeURIComponent(cfg.eaId)}` : "";
+      const data = await apiFetch(`/v1/confirmations/${encodeURIComponent(confId)}${q}`);
+      const prev = state.confirmationsMap[confId] || { id: confId };
+      const norm = normalizeConfirmation(data, prev);
+      norm.id = confId;
+      state.confirmationsMap[confId] = norm;
+      addTrackedId(confId);
+      return norm;
+    }
+
+    async function syncConfirmationsFromServer(verbose = false) {
+      const cfg = getConnConfig();
+      const q = cfg.eaId ? `?ea_id=${encodeURIComponent(cfg.eaId)}` : "";
+      let serverPendingIds = [];
+      try {
+        const pendingRes = await apiFetch(`/v1/confirmations/pending${q}`);
+        const serverItems = Array.isArray(pendingRes.items) ? pendingRes.items : [];
+        for (const rawItem of serverItems) {
+          const cid = rawItem.confirmation_id || rawItem.id;
+          if (!cid) continue;
+          serverPendingIds.push(cid);
+          addTrackedId(cid);
+          const prev = state.confirmationsMap[cid] || { id: cid };
+          const norm = normalizeConfirmation(rawItem, prev);
+          norm.id = cid;
+          state.confirmationsMap[cid] = norm;
+        }
+      } catch (_) {}
+
+      const ids = getTrackedIds();
+      const results = [];
+      for (const id of ids) {
+        try {
+          const item = await fetchSingleConfirmation(id);
+          if (item) results.push(item);
+        } catch (_) {
+          if (state.confirmationsMap[id]) results.push(state.confirmationsMap[id]);
+        }
+      }
+
+      const pendingItems = results.filter((x) => x.status === "pending");
+      const currentInputId = document.getElementById("confId").value.trim();
+      const preferred =
+        (currentInputId && pendingItems.some((x) => x.id === currentInputId) ? currentInputId : "") ||
+        serverPendingIds[0] ||
+        pendingItems[0]?.id ||
+        "";
+      renderConfirmationsUI(preferred);
+      updateHeaderAndReport();
+      if (verbose) {
+        showOutput({
+          tracked_ids: ids.length,
+          pending_count: pendingItems.length,
+          items: results
+        });
+      }
+    }
+
+    function getPendingItems() {
+      const ids = getTrackedIds();
+      return ids
+        .map((id) => state.confirmationsMap[id])
+        .filter((item) => item && item.status === "pending");
+    }
+
+    function renderConfirmationsUI(preferredId = "") {
+      const pending = getPendingItems();
+      const select = document.getElementById("pendingSelect");
+      document.getElementById("pendingBadge").textContent = `${pending.length} درخواست`;
+      document.getElementById("kpiPending").textContent = `${pending.length}`;
+
+      if (!pending.length) {
+        select.innerHTML = `<option value="">درخواستی در انتظار تایید نیست (با ثبت سفارش خودکار پر می‌شود)</option>`;
+        const activeId = document.getElementById("confId").value.trim();
+        const manualItem = activeId ? state.confirmationsMap[activeId] : null;
+        if (manualItem && manualItem.status === "pending") {
+          updatePendingDetails(manualItem);
+          renderQuizList(manualItem.questions, manualItem.answers);
+        } else {
+          updatePendingDetails(null);
+          const draft = getActiveQuizContext();
+          renderQuizList(draft.questions, draft.answers);
+        }
+        syncFloatingHudData();
+        return;
+      }
+
+      select.innerHTML = pending
+        .map(
+          (item) =>
+            `<option value="${item.id}">${item.symbol} ${item.side.toUpperCase()} ${item.volume} - ${item.id}</option>`
+        )
+        .join("");
+
+      const target =
+        pending.find((x) => x.id === preferredId) ||
+        pending.find((x) => x.id === document.getElementById("confId").value.trim()) ||
+        pending[0];
+
+      select.value = target.id;
+      document.getElementById("confId").value = target.id;
+      updatePendingDetails(target);
+      renderQuizList(target.questions, target.answers);
+      syncFloatingHudData();
+    }
+
+    function updatePendingDetails(item) {
+      document.getElementById("metaId").textContent = item ? item.id : "--";
+      document.getElementById("metaSymbol").textContent = item ? item.symbol : "--";
+      document.getElementById("metaSide").textContent = item ? item.side.toUpperCase() : "--";
+      document.getElementById("metaVol").textContent = item ? item.volume : "--";
+      document.getElementById("metaStatus").textContent = item ? item.status : "--";
+    }
+
+    async function onPendingSelected() {
+      const id = document.getElementById("pendingSelect").value;
+      if (!id) return;
+      document.getElementById("confId").value = id;
+      try {
+        const fresh = await fetchSingleConfirmation(id);
+        updatePendingDetails(fresh);
+        renderQuizList(fresh.questions, fresh.answers);
+      } catch (_) {
+        const cached = state.confirmationsMap[id];
+        updatePendingDetails(cached || null);
+        if (cached) renderQuizList(cached.questions, cached.answers);
+      }
+    }
+
+    async function onManualConfIdInput() {
+      const id = document.getElementById("confId").value.trim();
+      if (!id) {
+        updatePendingDetails(null);
+        return;
+      }
+      if (state.confirmationsMap[id]) {
+        const item = state.confirmationsMap[id];
+        updatePendingDetails(item);
+        renderQuizList(item.questions, item.answers);
+      }
+    }
+
+    function getActiveQuizContext() {
+      const confId = document.getElementById("confId").value.trim() || "draft";
+      let item = state.confirmationsMap[confId];
+      if (!item) {
+        item = normalizeConfirmation(
+          {
+            confirmation_id: confId,
+            symbol: document.getElementById("tradeSymbol").value.trim().toUpperCase() || "XAUUSD",
+            direction: "buy",
+            volume: parseFloat(document.getElementById("symbolLot").value || "0.01"),
+            status: "pending",
+            checklist: [...DEFAULT_QUESTIONS]
+          },
+          { id: confId, answers: DEFAULT_QUESTIONS.map(() => false) }
+        );
+        state.confirmationsMap[confId] = item;
+      }
+      return item;
+    }
+
+    function renderQuizList(questions, answers) {
+      const container = document.getElementById("quizList");
+      container.innerHTML = questions
+        .map((q, idx) => {
+          const ok = Boolean(answers[idx]);
+          return `
+            <div class="quiz-item ${ok ? "valid" : "invalid"}" onclick="toggleAnswer(${idx})">
+              <span>${idx + 1}. ${q}</span>
+              <span class="tag-bool">${ok ? "درست (TRUE)" : "غلط (FALSE)"}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function toggleAnswer(idx) {
+      const item = getActiveQuizContext();
+      item.answers[idx] = !item.answers[idx];
+      if (item.id) state.confirmationsMap[item.id] = item;
+      renderQuizList(item.questions, item.answers);
+    }
+
+    function setAllAnswers(val) {
+      const item = getActiveQuizContext();
+      item.answers = item.questions.map(() => Boolean(val));
+      if (item.id) state.confirmationsMap[item.id] = item;
+      renderQuizList(item.questions, item.answers);
+    }
+
+    async function triggerTradeOrder(side) {
+      if (state.isLocked) {
+        showOutput({ blocked: true, reason: "حساب در حالت قفل روزانه است." });
+        return;
+      }
+      const cfg = getConnConfig();
+      const symbol = document.getElementById("tradeSymbol").value.trim().toUpperCase();
+      const volume = parseFloat(document.getElementById("symbolLot").value || "0.01");
+      const activeCtx = getActiveQuizContext();
+      const checklist = activeCtx.questions.length ? [...activeCtx.questions] : [...DEFAULT_QUESTIONS];
+      const yesCount = activeCtx.answers.filter(Boolean).length;
+      const quizScore = checklist.length ? Number(((yesCount * 100) / checklist.length).toFixed(1)) : 100;
+
+      try {
+        const res = await apiFetch("/v1/confirmations", {
+          method: "POST",
+          body: JSON.stringify({
+            ea_id: cfg.eaId,
+            symbol,
+            direction: side,
+            side,
+            volume,
+            quiz_score: quizScore,
+            source: "mobile_dashboard",
+            timeout_seconds: 180,
+            checklist
+          })
+        });
+        const newId = res.confirmation_id || res.id || "";
+        if (newId) {
+          addTrackedId(newId);
+          state.confirmationsMap[newId] = normalizeConfirmation(
+            Object.assign(
+              { status: "pending", symbol, direction: side, volume, checklist },
+              res,
+              { answers: activeCtx.answers }
+            )
+          );
+          document.getElementById("confId").value = newId;
+          try {
+            await fetchSingleConfirmation(newId);
+          } catch (_) {}
+        }
+        renderConfirmationsUI(newId);
+        updateHeaderAndReport();
+        showOutput({ order_created: res });
+      } catch (e) {
+        showOutput({ error: true, details: e });
+      }
+    }
+
+    async function submitDecision(decision) {
+      const confId = document.getElementById("confId").value.trim();
+      if (!confId) {
+        showOutput({ error: true, message: "ابتدا یک درخواست بساز یا شناسه confirmation_id را وارد کن." });
+        return;
+      }
+      const item = state.confirmationsMap[confId];
+      const questions = item ? item.questions : DEFAULT_QUESTIONS;
+      const ansArr = item ? item.answers : questions.map(() => true);
+      const answersObj = {};
+      questions.forEach((q, i) => {
+        answersObj[q] = Boolean(ansArr[i]);
+      });
+
+      const payload = { decision, answers: answersObj };
+      try {
+        const res = await apiFetch(`/v1/confirmations/${encodeURIComponent(confId)}/decision`, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        try {
+          await fetchSingleConfirmation(confId);
+        } catch (_) {
+          if (state.confirmationsMap[confId]) state.confirmationsMap[confId].status = decision;
+        }
+        renderConfirmationsUI("");
+        updateHeaderAndReport();
+        showOutput({ sent: payload, response: res });
+      } catch (e) {
+        showOutput({ error: true, sent: payload, details: e });
+      }
+    }
+
+    function getNotesMap() {
+      try {
+        return JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveTradeNote(key) {
+      const input = document.getElementById(`note-input-${key}`);
+      if (!input) return;
+      const notes = getNotesMap();
+      notes[key] = input.value.trim();
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      renderTradesAndHistory();
+    }
+
+    async function loadTradesAndHistory(verbose = false) {
+      const cfg = getConnConfig();
+      const q = cfg.eaId ? `?ea_id=${encodeURIComponent(cfg.eaId)}&limit=30` : "?limit=30";
+      try {
+        const res = await apiFetch(`/v1/mobile/manual-trades${q}`);
+        const rawItems = Array.isArray(res.items) ? res.items : Array.isArray(res) ? res : [];
+        const countsBySym = {};
+        state.tradesHistory = rawItems.map((row, idx) => {
+          const pnlVal = Number(row.profit ?? row.pnl ?? row.realized_pnl ?? 0);
+          const sym = String(row.symbol || "XAUUSD").toUpperCase();
+          countsBySym[sym] = (countsBySym[sym] || 0) + 1;
+          return {
+            key: String(row.deal_ticket || row.ticket || row.id || idx + 1),
+            symbol: sym,
+            side: String(row.side || row.direction || "buy").toLowerCase(),
+            volume: row.volume ?? row.lot ?? 0.01,
+            price: row.price ?? row.open_price ?? "--",
+            pnl: Number.isFinite(pnlVal) ? pnlVal : 0,
+            status: row.status || "ثبت شده"
+          };
+        });
+        state.symbolTradeCounts = countsBySym;
+        if (res.symbol_trades && typeof res.symbol_trades === "object") {
+          Object.assign(state.symbolTradeCounts, res.symbol_trades);
+        }
+
+        const totalPnl = state.tradesHistory.reduce((acc, t) => acc + t.pnl, 0);
+        state.dailyPnl = typeof res.daily_pnl === "number" ? res.daily_pnl : totalPnl;
+        if (typeof res.daily_locked === "boolean") state.isLocked = res.daily_locked;
+        if (typeof res.balance === "number") state.balance = res.balance;
+        if (typeof res.equity === "number") state.equity = res.equity;
+        if (typeof res.daily_trades_used === "number") state.dailyTradesUsed = res.daily_trades_used;
+        if (typeof res.daily_trades_max === "number") state.dailyTradesMax = res.daily_trades_max;
+        if (typeof res.risk_used === "number") state.riskUsed = res.risk_used;
+        if (typeof res.risk_max === "number") state.riskMax = res.risk_max;
+        if (typeof res.consecutive_losses === "number") state.consecLosses = res.consecutive_losses;
+
+        updateEaStatusFromPayload(res);
+        renderTradesAndHistory();
+        updateHeaderAndReport();
+        if (verbose) showOutput(res);
+      } catch (e) {
+        if (verbose) showOutput({ error: true, details: e });
+      }
+    }
+
+    function updateEaStatusFromPayload(res) {
+      if (!res || typeof res !== "object") return;
+      const hbRaw = res.last_heartbeat || res.ea_last_heartbeat || res.heartbeat_at || res.timestamp;
+      if (hbRaw) {
+        const ts = typeof hbRaw === "number" ? (hbRaw < 1e12 ? hbRaw * 1000 : hbRaw) : Date.parse(hbRaw);
+        if (Number.isFinite(ts)) {
+          state.eaLastHeartbeat = ts;
+        }
+      }
+      if (typeof res.ea_active === "boolean") {
+        state.eaActive = res.ea_active;
+      } else if (typeof res.ea_connected === "boolean") {
+        state.eaActive = res.ea_connected;
+      } else if (typeof res.online === "boolean") {
+        state.eaActive = res.online;
+      } else if (state.eaLastHeartbeat) {
+        state.eaActive = Date.now() - state.eaLastHeartbeat <= 45000;
+      } else if (typeof res.balance === "number" || typeof res.equity === "number") {
+        state.eaActive = true;
+      }
+    }
+
+    async function checkEaHeartbeatStatus() {
+      const cfg = getConnConfig();
+      const q = cfg.eaId ? `?ea_id=${encodeURIComponent(cfg.eaId)}` : "";
+      const candidatePaths = [
+        `/v1/ea/status${q}`,
+        `/v1/heartbeat${q}`
+      ];
+      for (const p of candidatePaths) {
+        try {
+          const data = await apiFetch(p);
+          updateEaStatusFromPayload(data);
+          return;
+        } catch (_) {}
+      }
+      if (state.eaLastHeartbeat) {
+        state.eaActive = Date.now() - state.eaLastHeartbeat <= 45000;
+      }
+    }
+
+    function renderTradesAndHistory() {
+      const notes = getNotesMap();
+      const trades = state.tradesHistory;
+      const dailyEl = document.getElementById("repDailyPnl");
+      dailyEl.textContent = `${state.dailyPnl >= 0 ? "+" : ""}$${state.dailyPnl.toFixed(2)}`;
+      dailyEl.className = state.dailyPnl >= 0 ? "pnl-pos" : "pnl-neg";
+      document.getElementById("repTradesCount").textContent = String(trades.length);
+      const closedOrPnl = trades.filter((t) => t.pnl !== 0);
+      const wins = closedOrPnl.filter((t) => t.pnl > 0).length;
+      const winRate = closedOrPnl.length ? Math.round((wins / closedOrPnl.length) * 100) : 0;
+      document.getElementById("repWinRate").textContent = `${winRate}%`;
+      document.getElementById("repConsecLoss").textContent = `${state.consecLosses} / ${state.maxConsecLosses}`;
+
+      const pointsSource = trades.length
+        ? trades.reduce((arr, t, i) => {
+            const prev = i ? arr[i - 1] : 0;
+            arr.push(prev + t.pnl);
+            return arr;
+          }, [])
+        : [0, state.dailyPnl];
+
+      const minV = Math.min(0, ...pointsSource);
+      const maxV = Math.max(1, ...pointsSource);
+      const span = Math.max(1, maxV - minV);
+      const coords = pointsSource.map((v, idx) => {
+        const x = pointsSource.length === 1 ? 300 : 20 + (idx / (pointsSource.length - 1)) * 560;
+        const y = 115 - ((v - minV) / span) * 85;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      document.getElementById("pnlLine").setAttribute("points", coords.join(" "));
+
+      const tbody = document.getElementById("historyTableBody");
+      if (!trades.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-secondary);">هنوز معامله‌ای در تاریخچه ثبت نشده است.</td></tr>`;
+      } else {
+        tbody.innerHTML = trades
+          .map((t) => {
+            const savedNote = notes[t.key] || "-";
+            const pnlClass = t.pnl >= 0 ? "pnl-pos" : "pnl-neg";
+            const pnlStr = `${t.pnl >= 0 ? "+" : ""}$${t.pnl.toFixed(2)}`;
+            return `
+              <tr>
+                <td><code>${t.key}</code></td>
+                <td><strong>${t.symbol}</strong></td>
+                <td><span class="${t.side === "buy" ? "side-buy" : "side-sell"}">${t.side.toUpperCase()}</span></td>
+                <td>${t.volume}</td>
+                <td>${t.price}</td>
+                <td class="${pnlClass}">${pnlStr}</td>
+                <td>${savedNote}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      const activeBox = document.getElementById("activeTradesContainer");
+      if (!trades.length) {
+        activeBox.innerHTML = `<div style="color:var(--text-secondary); font-size:0.84rem;">معامله فعالی برای نمایش ثبت نشده است.</div>`;
+        return;
+      }
+
+      activeBox.innerHTML = trades
+        .slice(0, 8)
+        .map((t) => {
+          const saved = notes[t.key] || "";
+          return `
+            <div class="trade-card">
+              <div class="trade-top">
+                <div>
+                  <strong>${t.symbol}</strong>
+                  <span class="${t.side === "buy" ? "side-buy" : "side-sell"}">[${t.side.toUpperCase()}]</span>
+                  حجم: <strong>${t.volume}</strong> • قیمت: <code>${t.price}</code>
+                </div>
+                <span class="${t.pnl >= 0 ? "pnl-pos" : "pnl-neg"}">${t.pnl >= 0 ? "+" : ""}$${t.pnl.toFixed(2)}</span>
+              </div>
+              <div class="note-box">
+                <input id="note-input-${t.key}" type="text" placeholder="ثبت نظر یا دلیل ورود..." value="${saved.replace(/"/g, "&quot;")}" />
+                <button type="button" class="btn btn-secondary" onclick="saveTradeNote('${t.key}')">ثبت نظر</button>
+              </div>
+              ${saved ? `<div class="saved-note">نظر ثبت شده: ${saved}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function checkHealth(verbose = false) {
+      try {
+        const res = await apiFetch("/health");
+        state.connected = true;
+        state.lastHealthText = res.ok ? "سالم و متصل" : "پاسخ دریافت شد";
+        updateEaStatusFromPayload(res);
+        await checkEaHeartbeatStatus();
+        updateHeaderAndReport();
+        if (verbose) showOutput(res);
+      } catch (e) {
+        state.connected = false;
+        state.eaActive = false;
+        state.lastHealthText = "قطع ارتباط / خطا";
+        updateHeaderAndReport();
+        if (verbose) showOutput({ error: true, details: e });
+      }
+    }
+
+    function updateHeaderAndReport() {
+      const pendingCount = getPendingItems().length;
+      const pill = document.getElementById("lockPill");
+      const pillText = document.getElementById("lockPillText");
+      if (state.isLocked) {
+        pill.className = "status-pill locked";
+        pillText.textContent = "وضعیت قفل: قفل فعال است";
+      } else {
+        pill.className = "status-pill unlocked";
+        pillText.textContent = "وضعیت قفل: باز";
+      }
+
+      const eaPill = document.getElementById("eaStatusPill");
+      const eaText = document.getElementById("eaStatusText");
+      if (!state.connected) {
+        eaPill.className = "status-pill ea-offline";
+        eaText.textContent = "اکسپرت: غیرفعال (قطع سرور)";
+      } else if (state.eaActive) {
+        eaPill.className = "status-pill ea-online";
+        eaText.textContent = "اکسپرت: فعال و متصل";
+      } else {
+        eaPill.className = "status-pill ea-warn";
+        eaText.textContent = "اکسپرت: غیرفعال / بدون Heartbeat";
+      }
+
+      document.getElementById("kpiBalance").textContent =
+        typeof state.balance === "number" ? `$${state.balance.toFixed(2)}` : "--";
+      document.getElementById("kpiEquity").textContent =
+        typeof state.equity === "number" ? `$${state.equity.toFixed(2)}` : "--";
+
+      const leftTrades = Math.max(0, state.dailyTradesMax - state.dailyTradesUsed);
+      document.getElementById("kpiTradesLeft").textContent = `${leftTrades} معامله`;
+      document.getElementById("kpiTradesRatio").textContent = `${leftTrades} / ${state.dailyTradesMax}`;
+      document.getElementById("barTrades").style.width = `${Math.min(
+        100,
+        (state.dailyTradesUsed / Math.max(1, state.dailyTradesMax)) * 100
+      )}%`;
+
+      const riskRem = Math.max(0, state.riskMax - state.riskUsed);
+      const riskPct = Math.min(100, Math.round((state.riskUsed / Math.max(1, state.riskMax)) * 100));
+      document.getElementById("kpiRiskUsed").textContent = `$${state.riskUsed.toFixed(2)}`;
+      document.getElementById("kpiRiskRem").textContent = `$${riskRem.toFixed(2)}`;
+      document.getElementById("kpiRiskPct").textContent = `${riskPct}%`;
+      document.getElementById("barRisk").style.width = `${riskPct}%`;
+      document.getElementById("kpiPending").textContent = `${pendingCount} درخواست`;
+
+      const cfg = getConnConfig();
+      const hbStr = state.eaLastHeartbeat ? formatTimeFa(state.eaLastHeartbeat) : "ثبت نشده";
+      document.getElementById("fullReportBox").innerHTML = `
+        <div>وضعیت اتصال سرور: <strong>${state.connected ? "متصل" : "نامشخص / قطع"}</strong> (${state.lastHealthText})</div>
+        <div>وضعیت اکسپرت متاتریدر: <strong style="color:${state.eaActive ? "#34d399" : "#fb7185"};">${state.eaActive ? "فعال و آنلاین" : "غیرفعال / آفلاین"}</strong> (آخرین پالس: ${hbStr})</div>
+        <div>آدرس سرور فعال: <code dir="ltr">${cfg.baseUrl}</code></div>
+        <div>شناسه اکسپرت: <code dir="ltr">${cfg.eaId}</code></div>
+        <div>وضعیت قفل روزانه: <strong>${state.isLocked ? "قفل شده" : "آزاد"}</strong></div>
+        <div>درخواست‌های در انتظار تایید: <strong>${pendingCount}</strong></div>
+        <div>معاملات باقی‌مانده امروز: <strong>${leftTrades}</strong> از <strong>${state.dailyTradesMax}</strong></div>
+        <div>ریسک مصرف شده / باقیمانده: <strong>$${state.riskUsed.toFixed(2)}</strong> / <strong>$${riskRem.toFixed(2)}</strong></div>
+        <div>باخت پیاپی فعلی: <strong>${state.consecLosses}</strong> از <strong>${state.maxConsecLosses}</strong></div>
+        <div>سود / زیان ثبت شده امروز: <strong>${state.dailyPnl >= 0 ? "+" : ""}$${state.dailyPnl.toFixed(2)}</strong></div>
+      `;
+      syncFloatingHudData();
+    }
+
+    function getEaParams() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(EA_PARAMS_KEY) || "null");
+        if (Array.isArray(saved) && saved.length) {
+          const mapSaved = new Map(saved.map((x) => [x.key, x.value]));
+          return DEFAULT_EA_PARAMS.map((defItem) => ({
+            ...defItem,
+            value: mapSaved.has(defItem.key) ? String(mapSaved.get(defItem.key)) : String(defItem.value)
+          }));
+        }
+      } catch (_) {}
+      return DEFAULT_EA_PARAMS.map((x) => ({ ...x }));
+    }
+
+    function renderEaParams() {
+      const params = getEaParams();
+      document.getElementById("eaParamsGrid").innerHTML = params
+        .map((p, idx) => {
+          const ctrl =
+            p.type === "select"
+              ? `<select id="ea-param-${idx}">${p.options
+                  .map((opt) => `<option value="${opt}" ${p.value === opt ? "selected" : ""}>${opt}</option>`)
+                  .join("")}</select>`
+              : `<input id="ea-param-${idx}" type="${p.type === "number" ? "number" : "text"}" step="${p.type === "number" ? "any" : ""}" dir="ltr" value="${String(p.value).replace(/"/g, "&quot;")}" />`;
+          return `
+            <div class="param-cell">
+              <label for="ea-param-${idx}">${p.labelFa}</label>
+              <div class="param-key-hint">${p.key}</div>
+              ${ctrl}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function saveEaSettings() {
+      const params = getEaParams();
+      params.forEach((p, idx) => {
+        const el = document.getElementById(`ea-param-${idx}`);
+        if (el) p.value = el.value.trim();
+      });
+      localStorage.setItem(EA_PARAMS_KEY, JSON.stringify(params));
+      const keyValMap = {};
+      params.forEach((p) => {
+        keyValMap[p.key] = p.value;
+      });
+      syncFloatingHudData();
+      showOutput({
+        ok: true,
+        message: "پارامترهای اکسپرت ذخیره شدند.",
+        saved_count: params.length,
+        params: keyValMap
+      });
+    }
+
+    function resetEaSettings() {
+      localStorage.removeItem(EA_PARAMS_KEY);
+      renderEaParams();
+      syncFloatingHudData();
+      showOutput({ ok: true, message: "پارامترهای اکسپرت به حالت پیش‌فرض برگشتند." });
+    }
+
+    function exportFullConfig() {
+      const params = getEaParams();
+      const keyValMap = {};
+      params.forEach((p) => {
+        keyValMap[p.key] = p.value;
+      });
+      showOutput({
+        ok: true,
+        connection: getConnConfig(),
+        symbol_lots: getSymbolLots(),
+        ea_params: keyValMap
+      });
+    }
+
+    async function refreshAllData() {
+      renderSymbolChips();
+      renderEaParams();
+      updateHeaderAndReport();
+      await checkHealth(false);
+      await syncConfirmationsFromServer(false);
+      await loadTradesAndHistory(false);
+    }
+
+    loadConnectionConfig();
+    loadBrokerOffset();
+    updateDigitalClocks();
+    setInterval(updateDigitalClocks, 1000);
+
+    const initLots = getSymbolLots();
+    const curSym = document.getElementById("tradeSymbol").value.trim().toUpperCase();
+    document.getElementById("symbolLot").value = initLots[curSym] || "0.02";
+
+    try {
+      const savedOverlay = localStorage.getItem(OVERLAY_STATE_KEY) === "1";
+      toggleFloatingOverlay(savedOverlay);
+    } catch (_) {}
+
+    refreshAllData();
+
+    loadRemindersState();
+    setReminderMinutes(15);
+    setInterval(tickRemindersLoop, 1000);
+
+    setInterval(() => {
+      syncConfirmationsFromServer(false);
+      checkHealth(false);
+    }, 4000);
+  </script>
+</body>
+</html>
